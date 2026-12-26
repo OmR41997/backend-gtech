@@ -15,6 +15,8 @@ import { RolesModule } from '@module/roles/roles.module';
 import { PartiesModule } from '@module/parties/parties.module';
 import { PoliciesModule } from '@module/policies/policies.module';
 import { OrganizationsModule } from '@module/organizations/organizations.module';
+import { InquiriesModule } from './modules/inquiries/inquiries.module';
+import { ReviewsModule } from './modules/reviews/reviews.module';
 
 @Module({
   imports: [
@@ -30,6 +32,8 @@ import { OrganizationsModule } from '@module/organizations/organizations.module'
     PartiesModule,
     PoliciesModule,
     OrganizationsModule,
+    InquiriesModule,
+    ReviewsModule,
   ],
   controllers: [AppController],
   providers: [

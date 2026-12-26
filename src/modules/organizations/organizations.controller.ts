@@ -10,7 +10,7 @@ import { OrganizationsService } from './organizations.service';
 @ApiTags('Organizations')
 @Controller('organizations')
 export class OrganizationsController {
-  constructor(private readonly organizationsService: OrganizationsService) {}
+  constructor(private readonly organizationsService: OrganizationsService) { }
 
   @Get()
   @AccessAuthorization(ModuleEnum.ORGANIZATIONS)
@@ -20,7 +20,7 @@ export class OrganizationsController {
     description: 'Organizations retrieved successfully.',
   })
   @ApiStandardResponses()
-  findAll(
+  async findAll(
     @Query() query: QueryOrganizationDto,
     @Req() request: AuthenticatedRequest,
   ) {
@@ -35,7 +35,7 @@ export class OrganizationsController {
     description: 'Organization retrieved successfully.',
   })
   @ApiStandardResponses()
-  findOne(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
+  async findOne(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
     return this.organizationsService.findOne(
       id,
       undefined,

@@ -102,7 +102,7 @@ export class PoliciesController {
     description: 'Policy module permission updated successfully.',
   })
   @ApiStandardResponses()
-  upsertModulePermission(
+  async upsertModulePermission(
     @Param('id') id: string,
     @Param('module', new ParseEnumPipe(ModuleEnum)) module: ModuleEnum,
     @Body() dto: UpsertModulePermissionDto,
@@ -127,7 +127,7 @@ export class PoliciesController {
     description: 'Policy module permission removed successfully.',
   })
   @ApiStandardResponses()
-  removeModulePermission(
+  async removeModulePermission(
     @Param('id') id: string,
     @Param('module', new ParseEnumPipe(ModuleEnum)) module: ModuleEnum,
     @Req() request: AuthenticatedRequest,

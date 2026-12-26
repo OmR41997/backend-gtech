@@ -10,14 +10,14 @@ import { PartiesService } from './parties.service';
 @ApiTags('Parties')
 @Controller('parties')
 export class PartiesController {
-  constructor(private readonly partiesService: PartiesService) {}
+  constructor(private readonly partiesService: PartiesService) { }
 
   @Get()
   @AccessAuthorization(ModuleEnum.PARTIES)
   @ApiOperation({ summary: 'List parties with filtering and pagination' })
   @ApiResponse({ status: 200, description: 'Parties retrieved successfully.' })
   @ApiStandardResponses()
-  findAll(
+  async findAll(
     @Query() query: QueryPartyDto,
     @Req() request: AuthenticatedRequest,
   ) {
@@ -29,7 +29,7 @@ export class PartiesController {
   @ApiOperation({ summary: 'Get party by ID' })
   @ApiResponse({ status: 200, description: 'Party retrieved successfully.' })
   @ApiStandardResponses()
-  findOne(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
+  async findOne(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
     return this.partiesService.findOne(id, request.accessContext);
   }
 }

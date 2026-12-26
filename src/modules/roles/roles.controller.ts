@@ -24,14 +24,14 @@ import { RolesService } from './roles.service';
 @ApiTags('Roles')
 @Controller('roles')
 export class RolesController {
-  constructor(private readonly rolesService: RolesService) {}
+  constructor(private readonly rolesService: RolesService) { }
 
   @Post()
   @AccessAuthorization(ModuleEnum.ROLES)
   @ApiOperation({ summary: 'Create a new role' })
   @ApiResponse({ status: 201, description: 'Role created successfully.' })
   @ApiStandardResponses()
-  create(
+  async create(
     @Req() request: AuthenticatedRequest,
     @Body() createRoleDto: CreateRoleDto,
   ) {
@@ -47,7 +47,7 @@ export class RolesController {
   @ApiOperation({ summary: 'List roles with filtering and pagination' })
   @ApiResponse({ status: 200, description: 'Roles retrieved successfully.' })
   @ApiStandardResponses()
-  findAll(@Query() query: QueryRoleDto, @Req() request: AuthenticatedRequest) {
+  async findAll(@Query() query: QueryRoleDto, @Req() request: AuthenticatedRequest) {
     return this.rolesService.findAll(query, request.accessContext);
   }
 
@@ -56,7 +56,7 @@ export class RolesController {
   @ApiOperation({ summary: 'Get role by ID, code, or slug' })
   @ApiResponse({ status: 200, description: 'Role retrieved successfully.' })
   @ApiStandardResponses()
-  findOne(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
+  async findOne(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
     return this.rolesService.findOne(id, undefined, request.accessContext);
   }
 
@@ -65,7 +65,7 @@ export class RolesController {
   @ApiOperation({ summary: 'Update a role' })
   @ApiResponse({ status: 200, description: 'Role updated successfully.' })
   @ApiStandardResponses()
-  update(
+  async update(
     @Param('id') id: string,
     @Body() updateRoleDto: UpdateRoleDto,
     @Req() request: AuthenticatedRequest,
@@ -78,7 +78,7 @@ export class RolesController {
   @ApiOperation({ summary: 'Delete a role' })
   @ApiResponse({ status: 200, description: 'Role deleted successfully.' })
   @ApiStandardResponses()
-  remove(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
+  async remove(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
     return this.rolesService.remove(id, request.accessContext);
   }
 
@@ -93,7 +93,7 @@ export class RolesController {
     description: 'Role module permission updated successfully.',
   })
   @ApiStandardResponses()
-  upsertModulePermission(
+  async upsertModulePermission(
     @Param('id') id: string,
     @Param('module', new ParseEnumPipe(ModuleEnum)) module: ModuleEnum,
     @Body() dto: UpsertModulePermissionDto,
@@ -118,7 +118,7 @@ export class RolesController {
     description: 'Role module permission removed successfully.',
   })
   @ApiStandardResponses()
-  removeModulePermission(
+  async removeModulePermission(
     @Param('id') id: string,
     @Param('module', new ParseEnumPipe(ModuleEnum)) module: ModuleEnum,
     @Req() request: AuthenticatedRequest,
@@ -138,7 +138,7 @@ export class RolesController {
     description: 'Policy attached to the role successfully.',
   })
   @ApiStandardResponses()
-  attachPolicy(
+  async attachPolicy(
     @Param('id') id: string,
     @Param('policyId') policyId: string,
     @Req() request: AuthenticatedRequest,
@@ -154,7 +154,7 @@ export class RolesController {
     description: 'Policy detached from the role successfully.',
   })
   @ApiStandardResponses()
-  detachPolicy(
+  async detachPolicy(
     @Param('id') id: string,
     @Param('policyId') policyId: string,
     @Req() request: AuthenticatedRequest,
