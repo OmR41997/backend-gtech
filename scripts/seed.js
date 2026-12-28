@@ -18,6 +18,9 @@ const PERMISSIONS = [
   'policies',
   'parties',
   'organizations',
+  'careers',
+  'inquiries',
+  'testimonials',
 ].map((module) => ({
     module,
     actions: ['create', 'read', 'update', 'delete', 'export'],

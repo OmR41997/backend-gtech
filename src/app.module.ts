@@ -16,7 +16,8 @@ import { PartiesModule } from '@module/parties/parties.module';
 import { PoliciesModule } from '@module/policies/policies.module';
 import { OrganizationsModule } from '@module/organizations/organizations.module';
 import { InquiriesModule } from './modules/inquiries/inquiries.module';
-import { ReviewsModule } from './modules/reviews/reviews.module';
+import { TestimonialsModule } from './modules/testimonials/testimonials.module';
+import { CareersModule } from './modules/careers/careers.module';
 
 @Module({
   imports: [
@@ -33,7 +34,8 @@ import { ReviewsModule } from './modules/reviews/reviews.module';
     PoliciesModule,
     OrganizationsModule,
     InquiriesModule,
-    ReviewsModule,
+    TestimonialsModule,
+    CareersModule
   ],
   controllers: [AppController],
   providers: [
