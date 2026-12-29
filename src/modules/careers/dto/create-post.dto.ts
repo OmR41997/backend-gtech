@@ -10,11 +10,9 @@ import {
   IsDate,
   IsEnum,
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
   MaxLength,
-  Min,
   ValidateNested,
 } from 'class-validator';
 import { CareerStatusEnum, EmploymentTypeEnum } from '../enums/career.enum';
@@ -48,14 +46,24 @@ export class CreateCareerPostDto {
   employmentType?: EmploymentTypeEnum;
 
   @ApiProperty({
-    example: 2,
-    description: 'Required experience in years',
-    minimum: 0,
+    example: '0 - 3 years',
+    description: 'Required experience range (e.g. 0 - 3 years, Fresher, 2+ years)',
   })
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  experience!: number;
+  @Transform(trimString)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  experience!: string;
+
+  @ApiProperty({
+    example: 'BCA / MCA / B.Tech / Any Graduate',
+    description: 'Required qualification for the role',
+  })
+  @Transform(trimString)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(250)
+  qualification!: string;
 
   @ApiPropertyOptional({ example: 'Remote' })
   @IsOptional()

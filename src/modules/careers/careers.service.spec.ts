@@ -103,7 +103,8 @@ describe('CareersService', () => {
     const post = await service.createCareerPost(
       {
         title: 'NestJS Backend Developer',
-        experience: 2,
+        experience: '0 - 3 years',
+        qualification: 'B.Tech / MCA',
       },
       'USER_0001',
     );
@@ -123,7 +124,8 @@ describe('CareersService', () => {
       service.createCareerPost({
         title: 'NestJS Developer',
         slug: 'nestjs-developer',
-        experience: 2,
+        experience: '0 - 3 years',
+        qualification: 'B.Tech / MCA',
       }),
     ).rejects.toThrow(ConflictException);
   });

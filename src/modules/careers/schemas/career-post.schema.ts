@@ -23,8 +23,11 @@ export class CareerPost extends BaseSchema {
   @Prop({ type: String, enum: EmploymentTypeEnum, default: null })
   employmentType?: EmploymentTypeEnum | null;
 
-  @Prop({ type: Number, min: 0, default: 0 })
-  experience!: number;
+  @Prop({ type: String, required: true, trim: true })
+  experience!: string;
+
+  @Prop({ type: String, required: true, trim: true })
+  qualification!: string;
 
   @Prop({ type: String, trim: true, default: null })
   location?: string | null;

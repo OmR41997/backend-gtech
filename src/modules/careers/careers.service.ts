@@ -86,6 +86,7 @@ export class CareersService {
               slug,
               employmentType: dto.employmentType ?? null,
               experience: dto.experience,
+              qualification: dto.qualification,
               location: dto.location ?? null,
               salary: dto.salary ?? null,
               description: dto.description ?? null,
@@ -150,6 +151,7 @@ export class CareersService {
         { title: regex },
         { slug: regex },
         { location: regex },
+        { qualification: regex },
         { description: regex },
       ];
     }
@@ -216,7 +218,11 @@ export class CareersService {
         const options = session ? { session } : undefined;
         const post = await this.findOneCareerPost(id, session);
         const normalizedSlug =
-          dto.slug !== undefined ? slugify(dto.slug) : undefined;
+          dto.slug !== undefined
+            ? slugify(dto.slug)
+            : dto.title !== undefined
+              ? slugify(dto.title)
+              : undefined;
         const updates = getChangedFields<CareerPost, CareerPost>(
           post.toObject(),
           {
