@@ -21,7 +21,7 @@ import { ClientSession, Model, Types } from 'mongoose';
 import { CreateHeroDto } from './dto/create-hero.dto';
 import { QueryHeroDto } from './dto/query-hero.dto';
 import { UpdateHeroDto } from './dto/update-hero.dto';
-import { HeroSortByEnum } from './enums/hero.enum';
+import { HeroSortByEnum, HeroTextAlignmentEnum } from './enums/hero.enum';
 import { Hero, HeroDocument } from './schemas/hero.schema';
 
 @Injectable()
@@ -62,6 +62,7 @@ export class HeroesService {
               imageAlt: dto.imageAlt ?? null,
               ctaLabel: dto.ctaLabel ?? null,
               ctaHref: dto.ctaHref ?? null,
+              textAlignment: dto.textAlignment ?? HeroTextAlignmentEnum.LEFT,
               order: dto.order ?? 0,
               status: dto.status ?? StatusEnum.ACTIVE,
               ...(createdBy ? { createdBy } : {}),

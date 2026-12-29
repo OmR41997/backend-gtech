@@ -2,6 +2,7 @@ import { StatusEnum } from '@common/enums/status.enum';
 import { BaseSchema } from '@common/schemas/base.schema';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
+import { HeroTextAlignmentEnum } from '../enums/hero.enum';
 
 export type HeroDocument = HydratedDocument<Hero>;
 
@@ -27,6 +28,13 @@ export class Hero extends BaseSchema {
 
   @Prop({ type: String, trim: true, default: null })
   ctaHref?: string | null;
+
+  @Prop({
+    type: String,
+    enum: HeroTextAlignmentEnum,
+    default: HeroTextAlignmentEnum.LEFT,
+  })
+  textAlignment!: HeroTextAlignmentEnum;
 
   @Prop({ type: Number, default: 0, min: 0 })
   order!: number;

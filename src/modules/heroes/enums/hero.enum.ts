@@ -5,3 +5,9 @@ export enum HeroSortByEnum {
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
 }
+
+export enum HeroTextAlignmentEnum {
+  LEFT = 'left',
+  CENTER = 'center',
+  RIGHT = 'right',
+}

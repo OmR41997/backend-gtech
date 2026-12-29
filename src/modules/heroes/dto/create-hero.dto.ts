@@ -15,6 +15,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { HeroTextAlignmentEnum } from '../enums/hero.enum';
 
 export class CreateHeroDto {
   @ApiPropertyOptional({ example: 'Custom Software Development' })
@@ -71,6 +72,16 @@ export class CreateHeroDto {
   @IsString()
   @MaxLength(300)
   ctaHref?: string;
+
+  @ApiPropertyOptional({
+    enum: HeroTextAlignmentEnum,
+    default: HeroTextAlignmentEnum.LEFT,
+    description: 'Horizontal alignment of hero slide text content',
+  })
+  @IsOptional()
+  @Transform(trimLowercase)
+  @IsEnum(HeroTextAlignmentEnum)
+  textAlignment?: HeroTextAlignmentEnum;
 
   @ApiPropertyOptional({ example: 0, minimum: 0, default: 0 })
   @IsOptional()
