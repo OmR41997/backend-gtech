@@ -18,6 +18,7 @@ const PERMISSIONS = [
   'policies',
   'parties',
   'organizations',
+  'heroes',
   'careers',
   'inquiries',
   'testimonials',

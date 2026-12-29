@@ -18,6 +18,7 @@ import { OrganizationsModule } from '@module/organizations/organizations.module'
 import { InquiriesModule } from './modules/inquiries/inquiries.module';
 import { TestimonialsModule } from './modules/testimonials/testimonials.module';
 import { CareersModule } from './modules/careers/careers.module';
+import { HeroesModule } from './modules/heroes/heroes.module';
 
 @Module({
   imports: [
@@ -35,7 +36,8 @@ import { CareersModule } from './modules/careers/careers.module';
     OrganizationsModule,
     InquiriesModule,
     TestimonialsModule,
-    CareersModule
+    CareersModule,
+    HeroesModule
   ],
   controllers: [AppController],
   providers: [
