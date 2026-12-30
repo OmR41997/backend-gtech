@@ -1,3 +1,9 @@
+# To minimal package installation 
+npm ci --include=dev && npm run build
+
+# Then run command
+npm run start:prod
+
 # To use config
 npm install @nestjs/config
 
