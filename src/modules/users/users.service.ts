@@ -264,9 +264,6 @@ export class UsersService {
     const organizationCode = dto.organization
       ? (dto.organization.code ?? slugifyCode(dto.organization.name))
       : undefined;
-    const organizationSlug = dto.organization
-      ? slugify(dto.organization.name)
-      : undefined;
 
     const hashedPassword = await bcrypt.hash(dto.password, this.bcryptSaltRounds);
 
@@ -283,20 +280,11 @@ export class UsersService {
           );
         }
 
-        if (organizationCode && organizationSlug) {
+        if (organizationCode) {
           const existingOrg = await this.organizationsModel
-            .findOne(
-              { $or: [{ code: organizationCode }, { slug: organizationSlug }] },
-              null,
-              sessionOptions,
-            )
+            .findOne({ code: organizationCode }, null, sessionOptions)
             .exec();
           if (existingOrg) {
-            if (existingOrg.slug === organizationSlug) {
-              throw new ConflictException(
-                `An organization with slug ${organizationSlug} already exists.`,
-              );
-            }
             throw new ConflictException(
               `An organization with code ${organizationCode} already exists.`,
             );
@@ -350,15 +338,6 @@ export class UsersService {
         let partyDoc = null;
         if (derivedDisplayName) {
           const legalName = dto.party?.legalName ?? derivedDisplayName;
-          const partySlug = slugify(legalName);
-          const existingParty = await this.partiesModel
-            .findOne({ slug: partySlug, userId: user._id }, null, sessionOptions)
-            .exec();
-          if (existingParty) {
-            throw new ConflictException(
-              `A party with slug ${partySlug} already exists for this user.`,
-            );
-          }
 
           const [createdParty] = await this.partiesModel.create(
             [
@@ -371,7 +350,6 @@ export class UsersService {
                     : PartyTypeEnum.INDIVIDUAL),
                 displayName: derivedDisplayName,
                 legalName,
-                slug: partySlug,
                 ...(dto.party?.imageUrl ? { imageUrl: dto.party.imageUrl } : {}),
                 userId: user._id,
                 ...(forcedOrganizationId
@@ -386,13 +364,12 @@ export class UsersService {
         }
 
         let organizationDoc = null;
-        if (dto.organization && organizationCode && organizationSlug) {
+        if (dto.organization && organizationCode) {
           const [createdOrg] = await this.organizationsModel.create(
             [
               {
                 id: generatePublicId('ORG'),
                 name: dto.organization.name,
-                slug: organizationSlug,
                 code: organizationCode,
                 type: dto.organization.type,
                 userId: user._id,
@@ -1087,29 +1064,8 @@ export class UsersService {
               {
                 ...dto.party,
                 displayName,
-                slug: dto.party?.legalName
-                  ? slugify(dto.party.legalName)
-                  : undefined,
               },
             );
-            if (partyUpdates.slug) {
-              const duplicateParty = await this.partiesModel
-                .findOne(
-                  {
-                    slug: partyUpdates.slug,
-                    userId: user._id,
-                    _id: { $ne: user.partyId },
-                  },
-                  null,
-                  sessionOptions,
-                )
-                .exec();
-              if (duplicateParty) {
-                throw new ConflictException(
-                  `A party with slug ${partyUpdates.slug} already exists for this user.`,
-                );
-              }
-            }
             if (Object.keys(partyUpdates).length > 0) {
               await this.partiesModel
                 .findByIdAndUpdate(
@@ -1129,15 +1085,6 @@ export class UsersService {
               );
             }
             const legalName = dto.party?.legalName ?? displayName;
-            const partySlug = slugify(legalName);
-            const duplicateParty = await this.partiesModel
-              .findOne({ slug: partySlug, userId: user._id }, null, sessionOptions)
-              .exec();
-            if (duplicateParty) {
-              throw new ConflictException(
-                `A party with slug ${partySlug} already exists for this user.`,
-              );
-            }
             const [createdParty] = await this.partiesModel.create(
               [
                 {
@@ -1149,7 +1096,6 @@ export class UsersService {
                       : PartyTypeEnum.INDIVIDUAL),
                   displayName,
                   legalName,
-                  slug: partySlug,
                   ...(dto.party?.imageUrl
                     ? { imageUrl: dto.party.imageUrl }
                     : {}),
@@ -1164,10 +1110,6 @@ export class UsersService {
         }
 
         if (dto.organization) {
-          const slug =
-            dto.organization.name !== undefined
-              ? slugify(dto.organization.name)
-              : undefined;
           const existingOrgId = loadedExistingParty
             ? existingPartyOrgId
             : user.partyId && effectivePartyId === user.partyId
@@ -1199,21 +1141,13 @@ export class UsersService {
                 ...(resolvedOrgPolicies
                   ? { policyIds: resolvedOrgPolicies.objectIds }
                   : {}),
-                slug,
               },
             );
-            if (orgUpdates.code || orgUpdates.slug) {
-              const conflictConditions: Record<string, unknown>[] = [];
-              if (orgUpdates.code) {
-                conflictConditions.push({ code: orgUpdates.code });
-              }
-              if (orgUpdates.slug) {
-                conflictConditions.push({ slug: orgUpdates.slug });
-              }
+            if (orgUpdates.code) {
               const duplicateOrg = await this.organizationsModel
                 .findOne(
                   {
-                    $or: conflictConditions,
+                    code: orgUpdates.code,
                     _id: { $ne: existingOrgId },
                   },
                   null,
@@ -1222,9 +1156,7 @@ export class UsersService {
                 .exec();
               if (duplicateOrg) {
                 throw new ConflictException(
-                  duplicateOrg.slug === orgUpdates.slug
-                    ? `An organization with slug ${orgUpdates.slug} already exists.`
-                    : `An organization with code ${orgUpdates.code} already exists.`,
+                  `An organization with code ${orgUpdates.code} already exists.`,
                 );
               }
             }
@@ -1241,7 +1173,7 @@ export class UsersService {
                 .exec();
             }
           } else {
-            if (!dto.organization.name || !dto.organization.type || !slug) {
+            if (!dto.organization.name || !dto.organization.type) {
               throw new BadRequestException(
                 'organization.name and organization.type are required when creating an organization.',
               );
@@ -1249,29 +1181,14 @@ export class UsersService {
             const code =
               dto.organization.code ?? slugifyCode(dto.organization.name);
             const existingOrg = await this.organizationsModel
-              .findOne({ $or: [{ code }, { slug }] }, null, sessionOptions)
+              .findOne({ code }, null, sessionOptions)
               .exec();
             if (existingOrg) {
               throw new ConflictException(
-                existingOrg.slug === slug
-                  ? `An organization with slug ${slug} already exists.`
-                  : `An organization with code ${code} already exists.`,
+                `An organization with code ${code} already exists.`,
               );
             }
             if (!effectivePartyId) {
-              const partySlug = slugify(dto.organization.name);
-              const duplicateParty = await this.partiesModel
-                .findOne(
-                  { slug: partySlug, userId: user._id },
-                  null,
-                  sessionOptions,
-                )
-                .exec();
-              if (duplicateParty) {
-                throw new ConflictException(
-                  `A party with slug ${partySlug} already exists for this user.`,
-                );
-              }
               const [createdParty] = await this.partiesModel.create(
                 [
                   {
@@ -1279,7 +1196,6 @@ export class UsersService {
                     partyType: PartyTypeEnum.BUSINESS,
                     displayName: dto.organization.name,
                     legalName: dto.organization.name,
-                    slug: partySlug,
                     userId: user._id,
                   },
                 ],
@@ -1300,7 +1216,6 @@ export class UsersService {
                 {
                   id: generatePublicId('ORG'),
                   name: dto.organization.name,
-                  slug,
                   code,
                   type: dto.organization.type,
                   userId: user._id,
@@ -2122,7 +2037,6 @@ export class UsersService {
           id: generatePublicId('ROLE'),
           rolecode: roleInput.roleCode,
           name,
-          slug,
           createdBy: ownerUserId,
           userId: ownerUserId,
           permissionMatrix: [],

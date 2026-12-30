@@ -122,15 +122,14 @@ describe('PartiesService', () => {
     expect(fakeSession.endSession).toHaveBeenCalledTimes(1);
   });
 
-  it('generates slug from legalName and rejects duplicate (slug, userId)', async () => {
+  it('translates duplicate (slug, userId) database error into ConflictException', async () => {
     const ownerUserId = new Types.ObjectId();
     userModel.findOne = jest.fn().mockReturnValue({
       exec: jest.fn().mockResolvedValue({ _id: ownerUserId, id: 'USR-1' }),
     });
-    partyModel.findOne = jest.fn().mockReturnValue({
-      exec: jest
-        .fn()
-        .mockResolvedValue({ _id: new Types.ObjectId(), slug: 'acme-pvt-ltd' }),
+    partyModel.create = jest.fn().mockRejectedValue({
+      code: 11000,
+      keyPattern: { slug: 1, userId: 1 },
     });
 
     await expect(
@@ -143,12 +142,6 @@ describe('PartiesService', () => {
         'USR-1',
       ),
     ).rejects.toBeInstanceOf(ConflictException);
-
-    expect(partyModel.findOne).toHaveBeenCalledWith(
-      { slug: 'acme-pvt-ltd', userId: ownerUserId },
-      null,
-      undefined,
-    );
   });
 
   it('blocks organization-scoped actor from reading a party in another organization', async () => {

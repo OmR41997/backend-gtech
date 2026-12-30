@@ -94,7 +94,7 @@ describe('CareersService', () => {
     expect(service).toBeDefined();
   });
 
-  it('creates a career post with auto-generated slug and public id', async () => {
+  it('creates a career post delegating slug generation to schema hook and assigns public id', async () => {
     const actorId = new Types.ObjectId();
     userModel.findOne.mockReturnValueOnce(
       makeQuery({ _id: actorId, id: 'USER_0001' }),
@@ -110,20 +110,20 @@ describe('CareersService', () => {
     );
 
     expect(post.id).toMatch(/^CRP-/);
-    expect(post.slug).toBe('nestjs-backend-developer');
+    expect(post.slug).toBeUndefined();
     expect(post.status).toBe(CareerStatusEnum.DRAFT);
     expect(post.createdBy).toEqual(actorId);
   });
 
-  it('rejects duplicate career post slug', async () => {
-    postModel.findOne.mockReturnValueOnce(
-      makeQuery({ _id: new Types.ObjectId(), slug: 'nestjs-developer' }),
-    );
+  it('translates duplicate career post slug database error into ConflictException', async () => {
+    postModel.create.mockRejectedValueOnce({
+      code: 11000,
+      keyPattern: { slug: 1 },
+    });
 
     await expect(
       service.createCareerPost({
         title: 'NestJS Developer',
-        slug: 'nestjs-developer',
         experience: '0 - 3 years',
         qualification: 'B.Tech / MCA',
       }),

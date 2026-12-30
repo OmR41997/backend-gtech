@@ -286,17 +286,14 @@ describe('UsersService', () => {
     expect(result.role).toMatchObject({
       roleCode: RoleCodeEnum.VENDOR,
       name: 'Vendor Partner',
-      slug: 'vendor-partner',
     });
     expect(result.party).toMatchObject({
       displayName: 'Acme Corp',
       legalName: 'Acme Corp',
-      slug: 'acme-corp',
       partyType: PartyTypeEnum.BUSINESS,
     });
     expect(result.organization).toMatchObject({
       name: 'Acme Corp',
-      slug: 'acme-corp',
       code: 'ACME_CORP',
       type: OrganizationTypeEnum.VENDOR,
       status: StatusEnum.INACTIVE,
@@ -768,7 +765,6 @@ describe('UsersService', () => {
       {
         $set: {
           name: 'Updated Org',
-          slug: 'updated-org',
         },
       },
       { runValidators: true },

@@ -12,7 +12,7 @@ import { findByIdOrPublicId } from '@common/utils/mongo-lookup.util';
 import { runWithOptionalSession } from '@common/utils/mongo-session.util';
 import { getChangedFields } from '@common/utils/mongo-update.util';
 import { generatePublicId } from '@common/utils/public-id';
-import { escapeRegex, slugify } from '@common/utils/trim.util';
+import { escapeRegex } from '@common/utils/trim.util';
 import {
   formatDuplicateKeyMessage,
   isDuplicateKeyError,
@@ -53,19 +53,9 @@ export class CareersService {
     dto: CreateCareerPostDto,
     actorUserId?: string,
   ): Promise<CareerPostDocument> {
-    const slug = slugify(dto.slug ?? dto.title);
-
     try {
       return await runWithOptionalSession(this.postModel, async (session) => {
         const options = session ? { session } : undefined;
-        const existing = await this.postModel
-          .findOne({ slug }, null, options)
-          .exec();
-        if (existing) {
-          throw new ConflictException(
-            `A career post with slug ${slug} already exists.`,
-          );
-        }
 
         let createdBy: Types.ObjectId | undefined;
         if (actorUserId) {
@@ -83,7 +73,6 @@ export class CareersService {
             {
               id: generatePublicId('CRP'),
               title: dto.title,
-              slug,
               employmentType: dto.employmentType ?? null,
               experience: dto.experience,
               qualification: dto.qualification,
@@ -93,7 +82,7 @@ export class CareersService {
               requirements: dto.requirements ?? [],
               responsibilities: dto.responsibilities ?? [],
               lastDate: dto.lastDate ?? null,
-              status: dto.status ?? CareerStatusEnum.DRAFT,
+              status: CareerStatusEnum.DRAFT,
               ...(createdBy ? { createdBy } : {}),
             },
           ],
@@ -106,7 +95,7 @@ export class CareersService {
         throw new ConflictException(
           formatDuplicateKeyMessage(
             error,
-            `A career post with slug ${slug} already exists.`,
+            `A career post with this slug already exists.`,
           ),
         );
       }
@@ -215,39 +204,16 @@ export class CareersService {
   ): Promise<CareerPostDocument> {
     try {
       return await runWithOptionalSession(this.postModel, async (session) => {
-        const options = session ? { session } : undefined;
         const post = await this.findOneCareerPost(id, session);
-        const normalizedSlug =
-          dto.slug !== undefined
-            ? slugify(dto.slug)
-            : dto.title !== undefined
-              ? slugify(dto.title)
-              : undefined;
         const updates = getChangedFields<CareerPost, CareerPost>(
           post.toObject(),
           {
             ...dto,
-            ...(normalizedSlug !== undefined ? { slug: normalizedSlug } : {}),
           },
         );
 
         if (Object.keys(updates).length === 0) {
           return post;
-        }
-
-        if (updates.slug) {
-          const duplicateSlug = await this.postModel
-            .findOne(
-              { slug: updates.slug, _id: { $ne: post._id } },
-              null,
-              options,
-            )
-            .exec();
-          if (duplicateSlug) {
-            throw new ConflictException(
-              `A career post with slug ${updates.slug} already exists.`,
-            );
-          }
         }
 
         if (actorUserId) {

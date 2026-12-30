@@ -19,7 +19,7 @@ import { findByIdOrPublicId } from '@common/utils/mongo-lookup.util';
 import { runWithOptionalSession } from '@common/utils/mongo-session.util';
 import { getChangedFields } from '@common/utils/mongo-update.util';
 import { generatePublicId } from '@common/utils/public-id';
-import { escapeRegex, slugify } from '@common/utils/trim.util';
+import { escapeRegex } from '@common/utils/trim.util';
 import {
   assertUniqueAddresses,
   assertUniqueBankAccounts,
@@ -68,19 +68,6 @@ export class PartiesService {
       return await runWithOptionalSession(this.partyModel, async (session) => {
         const ownerUser = await this.resolveUser(actorUserId, session);
         const legalName = dto.legalName ?? dto.displayName;
-        const slug = slugify(legalName);
-        const existingParty = await this.partyModel
-          .findOne(
-            { slug, userId: ownerUser._id },
-            null,
-            session ? { session } : undefined,
-          )
-          .exec();
-        if (existingParty) {
-          throw new ConflictException(
-            `A party with slug ${slug} already exists for this user.`,
-          );
-        }
 
         if (dto.addresses?.length) {
           await assertUniqueAddresses(
@@ -122,7 +109,6 @@ export class PartiesService {
             partyType: dto.partyType,
             displayName: dto.displayName,
             legalName,
-            slug,
             ...(dto.imageUrl ? { imageUrl: dto.imageUrl } : {}),
             userId: ownerUser._id,
             ...(ownerParty?.organizationId
@@ -326,34 +312,12 @@ export class PartiesService {
   async update(id: string, dto: UpdatePartyDto) {
     try {
       return await runWithOptionalSession(this.partyModel, async (session) => {
-        const options = session ? { session } : undefined;
         const party = await this.findPartyDocument(id, session);
         const updates = getChangedFields<Party, Party>(party.toObject(), {
           ...dto,
-          slug:
-            dto.legalName !== undefined ? slugify(dto.legalName) : undefined,
         });
         if (Object.keys(updates).length === 0) {
           return party;
-        }
-
-        if (updates.slug) {
-          const duplicateParty = await this.partyModel
-            .findOne(
-              {
-                slug: updates.slug,
-                userId: party.userId,
-                _id: { $ne: party._id },
-              },
-              null,
-              options,
-            )
-            .exec();
-          if (duplicateParty) {
-            throw new ConflictException(
-              `A party with slug ${updates.slug} already exists for this user.`,
-            );
-          }
         }
 
         const updated = await this.partyModel

@@ -143,10 +143,10 @@ describe('PoliciesService', () => {
 
     expect(created).toMatchObject({
       name: 'Catalog Package',
-      slug: 'catalog-package',
       createdBy: ownerId,
       status: StatusEnum.INACTIVE,
     });
+    expect(created.slug).toBeUndefined();
     expect(created.id).toMatch(/^POL-/);
   });
 

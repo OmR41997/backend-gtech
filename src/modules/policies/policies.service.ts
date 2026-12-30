@@ -24,7 +24,7 @@ import { findByIdOrPublicId } from '@common/utils/mongo-lookup.util';
 import { runWithOptionalSession } from '@common/utils/mongo-session.util';
 import { getChangedFields } from '@common/utils/mongo-update.util';
 import { generatePublicId } from '@common/utils/public-id';
-import { escapeRegex, slugify } from '@common/utils/trim.util';
+import { escapeRegex } from '@common/utils/trim.util';
 import {
   formatDuplicateKeyMessage,
   isDuplicateKeyError,
@@ -63,8 +63,6 @@ export class PoliciesService {
     actorUserId: string,
     accessContext?: AccessContext,
   ): Promise<PolicyDocument> {
-    const slug = slugify(dto.name);
-
     try {
       return await runWithOptionalSession(this.policyModel, async (session) => {
         const options = session ? { session } : undefined;
@@ -86,21 +84,11 @@ export class PoliciesService {
           session,
         );
 
-        const existing = await this.policyModel
-          .findOne({ slug, createdBy }, null, options)
-          .exec();
-        if (existing) {
-          throw new ConflictException(
-            `A policy with slug ${slug} already exists for this owner.`,
-          );
-        }
-
         const [policy] = await this.policyModel.create(
           [
             {
               id: generatePublicId('POL'),
               name: dto.name,
-              slug,
               ...(dto.description ? { description: dto.description } : {}),
               permissions: dto.permissions,
               createdBy,
@@ -116,7 +104,7 @@ export class PoliciesService {
         throw new ConflictException(
           formatDuplicateKeyMessage(
             error,
-            `A policy with slug ${slug} already exists for this owner.`,
+            'A policy with this name already exists for this owner.',
           ),
         );
       }
@@ -223,7 +211,6 @@ export class PoliciesService {
   ): Promise<PolicyDocument> {
     try {
       return await runWithOptionalSession(this.policyModel, async (session) => {
-        const options = session ? { session } : undefined;
         const policy = await this.findOne(id, session, accessContext);
         if (dto.permissions?.length && accessContext) {
           const actorUser = await findByIdOrPublicId(
@@ -242,29 +229,9 @@ export class PoliciesService {
 
         const updates = getChangedFields<Policy, Policy>(policy.toObject(), {
           ...dto,
-          slug: dto.name !== undefined ? slugify(dto.name) : undefined,
         });
         if (Object.keys(updates).length === 0) {
           return policy;
-        }
-
-        if (updates.slug) {
-          const duplicateSlug = await this.policyModel
-            .findOne(
-              {
-                slug: updates.slug,
-                createdBy: policy.createdBy,
-                _id: { $ne: policy._id },
-              },
-              null,
-              options,
-            )
-            .exec();
-          if (duplicateSlug) {
-            throw new ConflictException(
-              `A policy with slug ${updates.slug} already exists for this owner.`,
-            );
-          }
         }
 
         const updated = await this.policyModel

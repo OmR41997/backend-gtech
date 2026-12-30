@@ -2,6 +2,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 import { PermissionMatrix } from '../interfaces/role-permission.interface';
 import { StatusEnum } from '@common/enums/status.enum';
+import { applySlugHook } from '@common/utils/mongoose-slug.util';
 import { BaseSchema } from '@common/schemas/base.schema';
 import { RoleCodeEnum } from '../enums/role.enum';
 
@@ -36,5 +37,6 @@ export class Role extends BaseSchema {
 }
 
 export const RoleSchema = SchemaFactory.createForClass(Role);
+applySlugHook(RoleSchema, 'name');
 RoleSchema.index({ slug: 1, createdBy: 1 }, { unique: true });
 RoleSchema.index({ rolecode: 1, createdBy: 1 });

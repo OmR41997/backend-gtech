@@ -20,7 +20,7 @@ import { findByIdOrPublicId } from '@common/utils/mongo-lookup.util';
 import { runWithOptionalSession } from '@common/utils/mongo-session.util';
 import { getChangedFields } from '@common/utils/mongo-update.util';
 import { generatePublicId } from '@common/utils/public-id';
-import { escapeRegex, slugify, slugifyCode } from '@common/utils/trim.util';
+import { escapeRegex, slugifyCode } from '@common/utils/trim.util';
 import {
   formatDuplicateKeyMessage,
   isDuplicateKeyError,
@@ -54,7 +54,6 @@ export class OrganizationsService {
     actorUserId: string,
     accessContext?: AccessContext,
   ) {
-    const slug = slugify(dto.name);
     const code = dto.code ?? slugifyCode(dto.name);
 
     try {
@@ -82,14 +81,9 @@ export class OrganizationsService {
           }
 
           const existing = await this.organizationModel
-            .findOne({ $or: [{ code }, { slug }] }, null, options)
+            .findOne({ code }, null, options)
             .exec();
           if (existing) {
-            if (existing.slug === slug) {
-              throw new ConflictException(
-                `An organization with slug ${slug} already exists.`,
-              );
-            }
             throw new ConflictException(
               `An organization with code ${code} already exists.`,
             );
@@ -100,7 +94,6 @@ export class OrganizationsService {
               {
                 id: generatePublicId('ORG'),
                 name: dto.name,
-                slug,
                 code,
                 type: dto.type,
                 userId: ownerUser._id,
@@ -131,7 +124,7 @@ export class OrganizationsService {
         throw new ConflictException(
           formatDuplicateKeyMessage(
             error,
-            `An organization with code ${code} or slug ${slug} already exists.`,
+            `An organization with code ${code} or matching name already exists.`,
           ),
         );
       }
@@ -262,7 +255,6 @@ export class OrganizationsService {
             organization.toObject(),
             {
               ...restDto,
-              slug: dto.name !== undefined ? slugify(dto.name) : undefined,
             },
           );
 
@@ -281,21 +273,6 @@ export class OrganizationsService {
             if (duplicate) {
               throw new ConflictException(
                 `An organization with code ${updates.code} already exists.`,
-              );
-            }
-          }
-
-          if (updates.slug) {
-            const duplicateSlug = await this.organizationModel
-              .findOne(
-                { slug: updates.slug, _id: { $ne: organization._id } },
-                null,
-                options,
-              )
-              .exec();
-            if (duplicateSlug) {
-              throw new ConflictException(
-                `An organization with slug ${updates.slug} already exists.`,
               );
             }
           }

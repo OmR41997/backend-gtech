@@ -1,3 +1,4 @@
+import { applySlugHook } from '@common/utils/mongoose-slug.util';
 import { BaseSchema } from '@common/schemas/base.schema';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types, Schema as MongooseSchema } from 'mongoose';
@@ -39,3 +40,4 @@ export class Organization extends BaseSchema {
 }
 
 export const OrganizationSchema = SchemaFactory.createForClass(Organization);
+applySlugHook(OrganizationSchema, 'name');

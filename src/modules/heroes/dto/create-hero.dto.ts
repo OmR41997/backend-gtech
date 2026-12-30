@@ -1,4 +1,3 @@
-import { StatusEnum } from '@common/enums/status.enum';
 import {
   trimLowercase,
   trimOptional,
@@ -89,10 +88,4 @@ export class CreateHeroDto {
   @IsInt()
   @Min(0)
   order?: number;
-
-  @ApiPropertyOptional({ enum: StatusEnum, default: StatusEnum.ACTIVE })
-  @IsOptional()
-  @Transform(trimLowercase)
-  @IsEnum(StatusEnum)
-  status?: StatusEnum;
 }

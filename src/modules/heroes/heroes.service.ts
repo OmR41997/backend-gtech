@@ -64,7 +64,7 @@ export class HeroesService {
               ctaHref: dto.ctaHref ?? null,
               textAlignment: dto.textAlignment ?? HeroTextAlignmentEnum.LEFT,
               order: dto.order ?? 0,
-              status: dto.status ?? StatusEnum.ACTIVE,
+              status: StatusEnum.ACTIVE,
               ...(createdBy ? { createdBy } : {}),
             },
           ],

@@ -1,3 +1,4 @@
+import { applySlugHook } from '@common/utils/mongoose-slug.util';
 import { BaseSchema } from '@common/schemas/base.schema';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
@@ -56,4 +57,5 @@ export class CareerPost extends BaseSchema {
 }
 
 export const CareerPostSchema = SchemaFactory.createForClass(CareerPost);
+applySlugHook(CareerPostSchema, 'title');
 CareerPostSchema.index({ status: 1, createdAt: -1 });

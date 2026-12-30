@@ -16,6 +16,8 @@
     "db:clean": "node scripts/db-clean.js",
     "fetch:module": "node scripts/fetch-module.js",
     "seed": "node scripts/seed.js",
+    "seed:products": "node scripts/seed-products.js",
+    "seed:clients": "node scripts/seed-clients.js",
     "lint": "oxlint --type-aware src/ test/",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
     "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",

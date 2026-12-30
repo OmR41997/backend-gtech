@@ -26,7 +26,7 @@ import { findByIdOrPublicId } from '@common/utils/mongo-lookup.util';
 import { runWithOptionalSession } from '@common/utils/mongo-session.util';
 import { getChangedFields } from '@common/utils/mongo-update.util';
 import { generatePublicId } from '@common/utils/public-id';
-import { escapeRegex, slugify } from '@common/utils/trim.util';
+import { escapeRegex } from '@common/utils/trim.util';
 import {
   formatDuplicateKeyMessage,
   isDuplicateKeyError,
@@ -65,8 +65,6 @@ export class RolesService {
     actorUserId: string,
     accessContext?: AccessContext,
   ) {
-    const slug = slugify(dto.name);
-
     try {
       return await runWithOptionalSession(this.roleModel, async (session) => {
         const options = session ? { session } : undefined;
@@ -101,28 +99,15 @@ export class RolesService {
           session,
         );
 
-        const existingConditions: Record<string, unknown>[] = [
-          { slug, createdBy },
-        ];
         if (dto.roleCode === RoleCodeEnum.SUPER_ADMIN) {
-          existingConditions.push({ rolecode: RoleCodeEnum.SUPER_ADMIN });
-        }
-
-        const existing = await this.roleModel
-          .findOne({ $or: existingConditions }, null, options)
-          .exec();
-        if (existing) {
-          if (
-            existing.slug === slug &&
-            existing.createdBy?.toString() === createdBy.toString()
-          ) {
+          const existing = await this.roleModel
+            .findOne({ rolecode: RoleCodeEnum.SUPER_ADMIN }, null, options)
+            .exec();
+          if (existing) {
             throw new ConflictException(
-              `A role with slug ${slug} already exists for this owner.`,
+              `A role with code ${dto.roleCode} already exists.`,
             );
           }
-          throw new ConflictException(
-            `A role with code ${dto.roleCode} already exists.`,
-          );
         }
 
         const [role] = await this.roleModel.create(
@@ -131,7 +116,6 @@ export class RolesService {
               id: generatePublicId('ROLE'),
               rolecode: dto.roleCode,
               name: dto.name,
-              slug,
               createdBy,
               ...(resolvedPolicies?.objectIds.length
                 ? { policyIds: resolvedPolicies.objectIds }
@@ -149,7 +133,7 @@ export class RolesService {
         throw new ConflictException(
           formatDuplicateKeyMessage(
             error,
-            `A role with code ${dto.roleCode} or slug ${slug} already exists.`,
+            `A role with code ${dto.roleCode} or matching name already exists.`,
           ),
         );
       }
@@ -270,7 +254,6 @@ export class RolesService {
   ): Promise<RoleDocument> {
     try {
       return await runWithOptionalSession(this.roleModel, async (session) => {
-        const options = session ? { session } : undefined;
         const role = await this.findOne(id, session, accessContext);
         assertCanManageRoleCode(
           role.rolecode,
@@ -306,29 +289,9 @@ export class RolesService {
         const updates = getChangedFields<Role, Role>(role.toObject(), {
           ...restDto,
           ...(resolvedPolicies ? { policyIds: resolvedPolicies.objectIds } : {}),
-          slug: dto.name !== undefined ? slugify(dto.name) : undefined,
         });
         if (Object.keys(updates).length === 0) {
           return role;
-        }
-
-        if (updates.slug) {
-          const duplicateSlug = await this.roleModel
-            .findOne(
-              {
-                slug: updates.slug,
-                createdBy: role.createdBy,
-                _id: { $ne: role._id },
-              },
-              null,
-              options,
-            )
-            .exec();
-          if (duplicateSlug) {
-            throw new ConflictException(
-              `A role with slug ${updates.slug} already exists for this owner.`,
-            );
-          }
         }
 
         const updated = await this.roleModel

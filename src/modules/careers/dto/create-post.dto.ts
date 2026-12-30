@@ -15,7 +15,7 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { CareerStatusEnum, EmploymentTypeEnum } from '../enums/career.enum';
+import { EmploymentTypeEnum } from '../enums/career.enum';
 import { SalaryDto } from './salary.dto';
 
 export class CreateCareerPostDto {
@@ -25,16 +25,6 @@ export class CreateCareerPostDto {
   @IsNotEmpty()
   @MaxLength(150)
   title!: string;
-
-  @ApiPropertyOptional({
-    example: 'nestjs-developer',
-    description: 'URL-friendly slug. Auto-generated from title if omitted.',
-  })
-  @IsOptional()
-  @Transform(trimOptional)
-  @IsString()
-  @MaxLength(150)
-  slug?: string;
 
   @ApiPropertyOptional({
     enum: EmploymentTypeEnum,
@@ -117,14 +107,4 @@ export class CreateCareerPostDto {
   @Type(() => Date)
   @IsDate()
   lastDate?: Date;
-
-  @ApiPropertyOptional({
-    enum: CareerStatusEnum,
-    example: CareerStatusEnum.DRAFT,
-    default: CareerStatusEnum.DRAFT,
-  })
-  @IsOptional()
-  @Transform(trimLowercase)
-  @IsEnum(CareerStatusEnum)
-  status?: CareerStatusEnum;
 }

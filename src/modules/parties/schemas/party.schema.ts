@@ -1,3 +1,4 @@
+import { applySlugHook } from '@common/utils/mongoose-slug.util';
 import { BaseSchema } from '@common/schemas/base.schema';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { PartyTypeEnum } from '../enums/party.enum';
@@ -36,4 +37,5 @@ export class Party extends BaseSchema {
 }
 
 export const PartySchema = SchemaFactory.createForClass(Party);
+applySlugHook(PartySchema, 'legalName');
 PartySchema.index({ slug: 1, userId: 1 }, { unique: true });

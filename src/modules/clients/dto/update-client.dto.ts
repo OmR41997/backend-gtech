@@ -1,0 +1,17 @@
+import { StatusEnum } from '@common/enums/status.enum';
+import { trimLowercase } from '@common/utils/trim.util';
+import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import { IsEnum, IsOptional } from 'class-validator';
+import { CreateClientDto } from './create-client.dto';
+
+export class UpdateClientDto extends PartialType(CreateClientDto) {
+  @ApiPropertyOptional({
+    enum: StatusEnum,
+    example: StatusEnum.ACTIVE,
+  })
+  @IsOptional()
+  @Transform(trimLowercase)
+  @IsEnum(StatusEnum)
+  status?: StatusEnum;
+}

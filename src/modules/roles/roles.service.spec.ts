@@ -113,9 +113,9 @@ describe('RolesService', () => {
     expect(created).toMatchObject({
       rolecode: RoleCodeEnum.SUB_ADMIN,
       name: 'Sub Admin',
-      slug: 'sub-admin',
       createdBy: ownerId,
     });
+    expect(created.slug).toBeUndefined();
     expect(created.userId).toBeUndefined();
     expect('organizationId' in created).toBe(false);
     expect('parentRoleId' in created).toBe(false);
@@ -278,13 +278,10 @@ describe('RolesService', () => {
     organizationModel.findById.mockReturnValue(
       makeQuery({ _id: orgId, userId: ownerId }),
     );
-    roleModel.findOne.mockReturnValue(
-      makeQuery({
-        slug: 'vendor-cashier',
-        rolecode: RoleCodeEnum.SUB_VENDOR,
-        createdBy: ownerId,
-      }),
-    );
+    roleModel.create.mockRejectedValueOnce({
+      code: 11000,
+      keyPattern: { slug: 1, createdBy: 1 },
+    });
 
     await expect(
       service.create(
@@ -296,16 +293,19 @@ describe('RolesService', () => {
       ),
     ).rejects.toBeInstanceOf(ConflictException);
 
-    expect(roleModel.findOne).toHaveBeenCalledWith(
-      {
-        $or: [{ slug: 'vendor-cashier', createdBy: ownerId }],
-      },
-      null,
+    expect(roleModel.create).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          name: 'Vendor Cashier',
+          rolecode: RoleCodeEnum.SUB_VENDOR,
+          createdBy: ownerId,
+        }),
+      ],
       undefined,
     );
   });
 
-  it('allows multiple custom roles under the same roleCode with different slugs for the same owner', async () => {
+  it('allows multiple custom roles under the same roleCode with different names for the same owner', async () => {
     const ownerId = new Types.ObjectId();
     userModel.findOne.mockReturnValue(
       makeQuery({ _id: ownerId, id: 'USR_VENDOR', roleId: [] }),
@@ -323,12 +323,12 @@ describe('RolesService', () => {
 
     expect(cashier).toMatchObject({
       rolecode: RoleCodeEnum.SUB_VENDOR,
-      slug: 'store-cashier',
+      name: 'Store Cashier',
       createdBy: ownerId,
     });
     expect(inventory).toMatchObject({
       rolecode: RoleCodeEnum.SUB_VENDOR,
-      slug: 'inventory-manager',
+      name: 'Inventory Manager',
       createdBy: ownerId,
     });
   });
@@ -347,9 +347,9 @@ describe('RolesService', () => {
 
     expect(created).toMatchObject({
       name: 'Affiliate',
-      slug: 'affiliate',
       createdBy: actorId,
     });
+    expect(created.slug).toBeUndefined();
     expect(created.userId).toBeUndefined();
     expect('organizationId' in created).toBe(false);
     expect('parentRoleId' in created).toBe(false);

@@ -1,4 +1,5 @@
 import { StatusEnum } from '@common/enums/status.enum';
+import { applySlugHook } from '@common/utils/mongoose-slug.util';
 import { BaseSchema } from '@common/schemas/base.schema';
 import { PermissionMatrix } from '@module/roles/interfaces/role-permission.interface';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
@@ -25,5 +26,6 @@ export class Policy extends BaseSchema {
 }
 
 export const PolicySchema = SchemaFactory.createForClass(Policy);
+applySlugHook(PolicySchema, 'name');
 PolicySchema.index({ slug: 1, createdBy: 1 }, { unique: true });
 PolicySchema.index({ createdBy: 1, status: 1 });
