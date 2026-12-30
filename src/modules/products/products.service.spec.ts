@@ -12,6 +12,7 @@ import {
   ProductCategoryEnum,
   SoftwarePlatformEnum,
 } from './enums/product.enum';
+import { CategoriesService } from './categories.service';
 import { ProductsService } from './products.service';
 import { Product } from './schemas/product.schema';
 
@@ -93,6 +94,10 @@ describe('ProductsService', () => {
         ProductsService,
         { provide: getModelToken(Product.name), useValue: productModel },
         { provide: getModelToken(User.name), useValue: userModel },
+        {
+          provide: CategoriesService,
+          useValue: { resolveCategory: jest.fn() },
+        },
       ],
     }).compile();
 

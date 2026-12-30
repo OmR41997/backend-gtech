@@ -52,6 +52,17 @@ export class QueryProductDto extends BaseFilterDto {
   subCategory?: string;
 
   @ApiPropertyOptional({
+    description:
+      'Filter by Category reference (ObjectId, public CAT ID, or slug)',
+    example: 'cctv-cameras',
+  })
+  @IsOptional()
+  @Transform(trimOptional)
+  @IsString()
+  @MaxLength(150)
+  categoryId?: string;
+
+  @ApiPropertyOptional({
     description: 'Filter by software platform (software products)',
     enum: SoftwarePlatformEnum,
   })

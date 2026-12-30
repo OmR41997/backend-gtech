@@ -1,6 +1,7 @@
 import { JwtAuthGuard } from '@module/auth/guards/jwt-auth.guard';
 import { PermissionService } from '@module/roles/permission/permission.service';
 import { Test, TestingModule } from '@nestjs/testing';
+import { CategoriesService } from './categories.service';
 import { ProductCategoryEnum } from './enums/product.enum';
 import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';
@@ -28,6 +29,17 @@ describe('ProductsController', () => {
       controllers: [ProductsController],
       providers: [
         { provide: ProductsService, useValue: productsService },
+        {
+          provide: CategoriesService,
+          useValue: {
+            create: jest.fn(),
+            findAll: jest.fn(),
+            findTree: jest.fn(),
+            findOne: jest.fn(),
+            update: jest.fn(),
+            remove: jest.fn(),
+          },
+        },
         { provide: PermissionService, useValue: { resolveAccess: jest.fn() } },
       ],
     })

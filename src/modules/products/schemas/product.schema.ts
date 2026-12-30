@@ -2,11 +2,12 @@ import { StatusEnum } from '@common/enums/status.enum';
 import { applySlugHook } from '@common/utils/mongoose-slug.util';
 import { BaseSchema } from '@common/schemas/base.schema';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 import {
   ProductCategoryEnum,
   SoftwarePlatformEnum,
 } from '../enums/product.enum';
+import { Category } from './category.schema';
 import {
   ProductVariant,
   ProductVariantSchema,
@@ -25,6 +26,13 @@ export class Product extends BaseSchema {
 
   @Prop({ type: String, trim: true, default: null })
   subCategory?: string | null;
+
+  @Prop({
+    type: MongooseSchema.Types.ObjectId,
+    ref: Category.name,
+    default: null,
+  })
+  categoryId?: Types.ObjectId | null;
 
   @Prop({ type: String, required: true, trim: true })
   name!: string;
@@ -98,3 +106,4 @@ applySlugHook(ProductSchema, 'name');
 ProductSchema.index({ category: 1, status: 1, order: 1, createdAt: -1 });
 ProductSchema.index({ category: 1, isFeatured: 1, status: 1, order: 1 });
 ProductSchema.index({ subCategory: 1, category: 1 });
+ProductSchema.index({ categoryId: 1, status: 1, order: 1 });

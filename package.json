@@ -17,6 +17,7 @@
     "fetch:module": "node scripts/fetch-module.js",
     "seed": "node scripts/seed.js",
     "seed:products": "node scripts/seed-products.js",
+    "seed:categories": "node scripts/seed-categories.js",
     "seed:clients": "node scripts/seed-clients.js",
     "lint": "oxlint --type-aware src/ test/",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",

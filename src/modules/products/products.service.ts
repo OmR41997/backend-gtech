@@ -27,6 +27,7 @@ import {
   ProductCategoryEnum,
   ProductSortByEnum,
 } from './enums/product.enum';
+import { CategoriesService } from './categories.service';
 import { Product, ProductDocument } from './schemas/product.schema';
 import { ProductVariant } from './schemas/product-variant.schema';
 
@@ -67,6 +68,7 @@ export class ProductsService {
     private readonly productModel: Model<Product>,
     @InjectModel(User.name)
     private readonly userModel: Model<User>,
+    private readonly categoriesService: CategoriesService,
   ) {}
 
   private assertCategoryCompatibility(
@@ -100,14 +102,46 @@ export class ProductsService {
     dto: CreateProductDto,
     actorUserId?: string,
   ): Promise<ProductDocument> {
-    this.assertCategoryCompatibility(dto.category, dto);
-    const isSoftware = dto.category === ProductCategoryEnum.SOFTWARE;
-
     try {
       return await runWithOptionalSession(
         this.productModel,
         async (session) => {
           const options = session ? { session } : undefined;
+
+          let resolvedCategoryId: Types.ObjectId | null = null;
+          let resolvedCategoryType: ProductCategoryEnum | undefined =
+            dto.category;
+          let resolvedSubCategory: string | null = dto.subCategory ?? null;
+
+          if (dto.categoryId) {
+            const { category: categoryDoc, root } =
+              await this.categoriesService.resolveCategoryWithRoot(
+                dto.categoryId,
+                session,
+                'Category',
+              );
+            resolvedCategoryId = categoryDoc._id;
+            const rootSlug = root.slug.toLowerCase();
+            if (
+              rootSlug === ProductCategoryEnum.HARDWARE ||
+              rootSlug === ProductCategoryEnum.SOFTWARE
+            ) {
+              resolvedCategoryType = rootSlug;
+            }
+            if (!dto.subCategory && !root._id.equals(categoryDoc._id)) {
+              resolvedSubCategory = categoryDoc.name;
+            }
+          }
+
+          if (!resolvedCategoryType) {
+            throw new BadRequestException(
+              'Provide either category (hardware | software) or a categoryId under Hardware/Software.',
+            );
+          }
+
+          this.assertCategoryCompatibility(resolvedCategoryType, dto);
+          const isSoftware =
+            resolvedCategoryType === ProductCategoryEnum.SOFTWARE;
 
           let createdBy: Types.ObjectId | undefined;
           if (actorUserId) {
@@ -124,8 +158,9 @@ export class ProductsService {
             [
               {
                 id: generatePublicId('PRD'),
-                category: dto.category,
-                subCategory: dto.subCategory ?? null,
+                category: resolvedCategoryType,
+                subCategory: resolvedSubCategory,
+                categoryId: resolvedCategoryId,
                 name: dto.name,
                 imageUrl: dto.imageUrl,
                 imageAlt: dto.imageAlt ?? null,
@@ -178,6 +213,7 @@ export class ProductsService {
       search,
       category,
       subCategory,
+      categoryId,
       platform,
       isFeatured,
       status,
@@ -200,6 +236,14 @@ export class ProductsService {
     }
     if (subCategory) {
       filter.subCategory = new RegExp(`^${escapeRegex(subCategory)}$`, 'i');
+    }
+    if (categoryId) {
+      const categoryDoc = await this.categoriesService.resolveCategory(
+        categoryId,
+        undefined,
+        'Category',
+      );
+      filter.categoryId = categoryDoc._id;
     }
     if (platform) {
       filter.platforms = platform;
@@ -293,13 +337,77 @@ export class ProductsService {
         this.productModel,
         async (session) => {
           const product = await this.findOne(idOrSlug, session);
-          const nextCategory = dto.category ?? product.category;
+
+          let derivedCategory: ProductCategoryEnum | undefined = dto.category;
+          let derivedSubCategory: string | undefined = dto.subCategory;
+          let resolvedCategoryId: Types.ObjectId | null | undefined;
+
+          if (dto.categoryId !== undefined) {
+            if (dto.categoryId === null) {
+              resolvedCategoryId = null;
+            } else {
+              const { category: categoryDoc, root } =
+                await this.categoriesService.resolveCategoryWithRoot(
+                  dto.categoryId,
+                  session,
+                  'Category',
+                );
+              resolvedCategoryId = categoryDoc._id;
+              const rootSlug = root.slug.toLowerCase();
+              if (
+                rootSlug === ProductCategoryEnum.HARDWARE ||
+                rootSlug === ProductCategoryEnum.SOFTWARE
+              ) {
+                derivedCategory = rootSlug;
+              }
+              if (
+                dto.subCategory === undefined &&
+                !root._id.equals(categoryDoc._id)
+              ) {
+                derivedSubCategory = categoryDoc.name;
+              }
+            }
+          }
+
+          const nextCategory = derivedCategory ?? product.category;
           const categoryChanged = nextCategory !== product.category;
 
           this.assertCategoryCompatibility(nextCategory, dto);
 
           const candidate: Partial<Product> = {
-            ...dto,
+            ...(derivedCategory !== undefined
+              ? { category: derivedCategory }
+              : {}),
+            ...(derivedSubCategory !== undefined
+              ? { subCategory: derivedSubCategory }
+              : {}),
+            ...(resolvedCategoryId !== undefined
+              ? { categoryId: resolvedCategoryId }
+              : {}),
+            ...(dto.name !== undefined ? { name: dto.name } : {}),
+            ...(dto.imageUrl !== undefined ? { imageUrl: dto.imageUrl } : {}),
+            ...(dto.imageAlt !== undefined ? { imageAlt: dto.imageAlt } : {}),
+            ...(dto.summary !== undefined ? { summary: dto.summary } : {}),
+            ...(dto.features !== undefined ? { features: dto.features } : {}),
+            ...(dto.note !== undefined ? { note: dto.note } : {}),
+            ...(dto.isFeatured !== undefined
+              ? { isFeatured: dto.isFeatured }
+              : {}),
+            ...(dto.order !== undefined ? { order: dto.order } : {}),
+            ...(dto.status !== undefined ? { status: dto.status } : {}),
+            ...(dto.version !== undefined ? { version: dto.version } : {}),
+            ...(dto.platforms !== undefined
+              ? { platforms: dto.platforms }
+              : {}),
+            ...(dto.downloadUrl !== undefined
+              ? { downloadUrl: dto.downloadUrl }
+              : {}),
+            ...(dto.demoUrl !== undefined ? { demoUrl: dto.demoUrl } : {}),
+            ...(dto.systemRequirements !== undefined
+              ? { systemRequirements: dto.systemRequirements }
+              : {}),
+            ...(dto.brand !== undefined ? { brand: dto.brand } : {}),
+            ...(dto.warranty !== undefined ? { warranty: dto.warranty } : {}),
             ...(dto.variants !== undefined
               ? { variants: normalizeVariants(dto.variants) }
               : {}),

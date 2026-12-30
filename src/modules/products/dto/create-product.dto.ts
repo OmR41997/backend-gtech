@@ -17,6 +17,7 @@ import {
   IsString,
   MaxLength,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import {
@@ -26,14 +27,16 @@ import {
 import { ProductVariantDto } from './product-variant.dto';
 
 export class CreateProductDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     enum: ProductCategoryEnum,
     example: ProductCategoryEnum.SOFTWARE,
-    description: 'Primary product classification: hardware or software',
+    description:
+      'Primary product classification (hardware or software). Auto-derived from parent category when categoryId is provided.',
   })
+  @ValidateIf((dto: CreateProductDto) => !dto.categoryId)
   @Transform(trimLowercase)
   @IsEnum(ProductCategoryEnum)
-  category!: ProductCategoryEnum;
+  category?: ProductCategoryEnum;
 
   @ApiPropertyOptional({
     example: 'Accounting & Inventory',
@@ -44,6 +47,18 @@ export class CreateProductDto {
   @IsString()
   @MaxLength(120)
   subCategory?: string;
+
+  @ApiPropertyOptional({
+    example: 'CAT-ABC123',
+    nullable: true,
+    description:
+      'Optional reference to a hierarchical Category document (ObjectId, public CAT ID, or slug).',
+  })
+  @IsOptional()
+  @Transform(trimOptional)
+  @IsString()
+  @MaxLength(150)
+  categoryId?: string | null;
 
   @ApiProperty({ example: 'Trading Management Software' })
   @Transform(trimString)
