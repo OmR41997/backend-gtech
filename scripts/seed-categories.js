@@ -28,10 +28,22 @@ function slugify(value) {
 
 const DEFAULT_TREE = [
   {
+    name: 'Hardware',
+    slug: 'hardware',
+    description: 'Surveillance cameras, access control, power supplies, and IT hardware.',
+    order: 0,
+    children: [
+      'Surveillance',
+      'Power & Accessories',
+      'Access Control',
+      'IT Peripherals',
+    ],
+  },
+  {
     name: 'Software',
     slug: 'software',
     description: 'Desktop, web, mobile, and cloud business management suites.',
-    order: 0,
+    order: 1,
     children: [
       'Accounting & Inventory',
       'Education ERP',
@@ -46,18 +58,6 @@ const DEFAULT_TREE = [
       'Finance & NBFC',
       'Logistics & Warehouse',
       'Community & Nonprofit',
-    ],
-  },
-  {
-    name: 'Hardware',
-    slug: 'hardware',
-    description: 'Surveillance cameras, access control, power supplies, and IT hardware.',
-    order: 1,
-    children: [
-      'Surveillance',
-      'Power & Accessories',
-      'Access Control',
-      'IT Peripherals',
     ],
   },
 ];
@@ -159,8 +159,8 @@ async function seedCategories() {
 
     // 2. Collect child names from defaults AND any existing live products in MongoDB
     const childSets = new Map([
-      ['software', [...DEFAULT_TREE[0].children]],
-      ['hardware', [...DEFAULT_TREE[1].children]],
+      ['hardware', [...DEFAULT_TREE[0].children]],
+      ['software', [...DEFAULT_TREE[1].children]],
     ]);
 
     const existingProducts = await Product.find({}).lean();

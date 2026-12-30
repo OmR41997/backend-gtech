@@ -271,6 +271,7 @@ export class ProductsService {
     const sortDirection = orderBy === ORDER.DESC ? -1 : 1;
     const sortSpec: Record<string, 1 | -1> = {
       [safeSortBy]: sortDirection,
+      ...(safeSortBy !== ProductSortByEnum.ORDER ? { order: 1 } : {}),
       createdAt: -1,
     };
 
